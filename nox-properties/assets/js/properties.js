@@ -27,6 +27,7 @@ var state = { loc: 'any', type: 'any', status: 'any', chip: 'all' };
 function setSelect(sel, val) {
   sel.value = val;
   if (sel.value !== val) sel.value = 'any';
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
 }
 function setChip(chip) {
   state.chip = chip;

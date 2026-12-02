@@ -193,4 +193,191 @@ if (form) {
     this.reset();
   });
 }
+
+/* ---------- custom dropdowns ---------- */
+var selectEls = $$('.searchbar select, .f-group select');
+if (selectEls.length) {
+  var openDD = null, ddPairs = [], ddSeq = 0;
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
+
+  function ddClose(dd) {
+    if (!dd) return;
+    dd.wrap.classList.remove('open');
+    dd.panel.classList.remove('open');
+    dd.btn.setAttribute('aria-expanded', 'false');
+    dd.btn.removeAttribute('aria-activedescendant');
+    if (openDD === dd) openDD = null;
+  }
+
+  function ddPosition(dd) {
+    var r = dd.btn.getBoundingClientRect();
+    var panel = dd.panel;
+    var gap = 8, pad = 12;
+    var maxW = window.innerWidth - pad * 2;
+    var w = Math.min(Math.max(r.width, 190), maxW);
+    var left = Math.min(Math.max(pad, r.left), window.innerWidth - w - pad);
+    panel.style.width = w + 'px';
+    panel.style.left = left + 'px';
+    panel.style.maxHeight = '320px';
+    var full = Math.min(panel.scrollHeight, 320);
+    var below = window.innerHeight - r.bottom - gap - pad;
+    var above = r.top - gap - pad;
+    var useAbove = below < Math.min(full, 150) && above > below;
+    var avail = Math.min(full, Math.max(150, useAbove ? above : below));
+    panel.style.maxHeight = avail + 'px';
+    panel.style.top = (useAbove ? r.top - gap - avail : r.bottom + gap) + 'px';
+  }
+
+  function ddSetActive(dd, i, scroll) {
+    var items = dd.panel.children;
+    if (!items.length) return;
+    i = (i + items.length) % items.length;
+    if (dd.active != null && items[dd.active]) items[dd.active].classList.remove('is-active');
+    dd.active = i;
+    var el = items[i];
+    el.classList.add('is-active');
+    dd.btn.setAttribute('aria-activedescendant', el.id);
+    if (scroll) {
+      var top = el.offsetTop, bottom = top + el.offsetHeight;
+      if (top < dd.panel.scrollTop) dd.panel.scrollTop = top - 6;
+      else if (bottom > dd.panel.scrollTop + dd.panel.clientHeight) dd.panel.scrollTop = bottom - dd.panel.clientHeight + 6;
+    }
+  }
+
+  function ddSync(dd) {
+    var idx = dd.select.selectedIndex;
+    if (idx < 0) idx = 0;
+    var opt = dd.select.options[idx];
+    dd.val.textContent = opt ? opt.textContent : '';
+    Array.prototype.forEach.call(dd.panel.children, function (li, i) {
+      var on = i === idx;
+      li.classList.toggle('is-selected', on);
+      li.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (dd.active == null) dd.active = idx;
+  }
+
+  function ddChoose(dd, i) {
+    if (!dd.select.options[i]) return;
+    dd.select.selectedIndex = i;
+    ddSync(dd);
+    dd.select.dispatchEvent(new Event('change', { bubbles: true }));
+    ddClose(dd);
+    dd.btn.focus();
+  }
+
+  function ddOpen(dd) {
+    if (openDD && openDD !== dd) ddClose(openDD);
+    openDD = dd;
+    ddSync(dd);
+    dd.wrap.classList.add('open');
+    dd.btn.setAttribute('aria-expanded', 'true');
+    ddSetActive(dd, dd.select.selectedIndex < 0 ? 0 : dd.select.selectedIndex, false);
+    ddPosition(dd);
+    dd.panel.classList.add('open');
+  }
+
+  selectEls.forEach(function (select) {
+    var field = select.parentNode;
+    var wrap = document.createElement('div');
+    wrap.className = 'nox-dd';
+    field.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    select.classList.add('nox-native');
+    select.setAttribute('tabindex', '-1');
+    select.setAttribute('aria-hidden', 'true');
+    if (field && field.classList.contains('sf')) field.classList.add('has-dd');
+
+    ddSeq++;
+    var uid = 'noxdd' + ddSeq;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nox-dd-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', uid + '-list');
+    var val = document.createElement('span');
+    val.className = 'nox-dd-val';
+    var arrow = document.createElement('span');
+    arrow.className = 'nox-dd-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    btn.appendChild(val);
+    btn.appendChild(arrow);
+    wrap.appendChild(btn);
+
+    var panel = document.createElement('ul');
+    panel.className = 'nox-dd-list';
+    panel.id = uid + '-list';
+    panel.setAttribute('role', 'listbox');
+    document.body.appendChild(panel);
+
+    var dd = { select: select, wrap: wrap, btn: btn, val: val, panel: panel, active: null };
+    ddPairs.push(dd);
+
+    Array.prototype.forEach.call(select.options, function (opt, i) {
+      var li = document.createElement('li');
+      li.id = uid + '-opt' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('data-val', opt.value);
+      li.innerHTML = '<span class="nox-dd-opt-txt"></span>' + CHECK;
+      li.firstChild.textContent = opt.textContent;
+      li.addEventListener('click', function () { ddChoose(dd, i); });
+      li.addEventListener('mouseenter', function () { ddSetActive(dd, i, false); });
+      panel.appendChild(li);
+    });
+
+    select.addEventListener('change', function () { ddSync(dd); });
+    ddSync(dd);
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (dd.wrap.classList.contains('open')) ddClose(dd);
+      else ddOpen(dd);
+    });
+    btn.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End') {
+        e.preventDefault();
+        if (!dd.wrap.classList.contains('open')) { ddOpen(dd); return; }
+        if (k === 'ArrowDown') ddSetActive(dd, dd.active + 1, true);
+        else if (k === 'ArrowUp') ddSetActive(dd, dd.active - 1, true);
+        else if (k === 'Home') ddSetActive(dd, 0, true);
+        else ddSetActive(dd, dd.panel.children.length - 1, true);
+      } else if (k === 'Enter' || k === ' ') {
+        e.preventDefault();
+        if (dd.wrap.classList.contains('open')) ddChoose(dd, dd.active);
+        else ddOpen(dd);
+      } else if (k === 'Escape' && dd.wrap.classList.contains('open')) {
+        e.preventDefault();
+        ddClose(dd);
+      } else if (k === 'Tab') {
+        ddClose(dd);
+      }
+    });
+
+    var lab = field.querySelector('label[for="' + select.id + '"]');
+    if (lab) lab.addEventListener('click', function (e) { e.preventDefault(); btn.focus(); });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!openDD) return;
+    if (openDD.wrap.contains(e.target) || openDD.panel.contains(e.target)) return;
+    ddClose(openDD);
+  });
+
+  var ddRaf = 0;
+  function ddReposition() {
+    if (!openDD) return;
+    cancelAnimationFrame(ddRaf);
+    ddRaf = requestAnimationFrame(function () { if (openDD) ddPosition(openDD); });
+  }
+  window.addEventListener('scroll', ddReposition, { passive: true });
+  window.addEventListener('resize', ddReposition);
+
+  $$('form').forEach(function (f) {
+    f.addEventListener('reset', function () {
+      setTimeout(function () { ddPairs.forEach(ddSync); }, 0);
+    });
+  });
+}
 })();

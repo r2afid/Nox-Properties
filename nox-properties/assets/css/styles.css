@@ -435,6 +435,32 @@ body.lock{overflow:hidden}
 .f-group.err .f-err{display:block}
 .f-note{font-size:.8rem;color:var(--mut);margin-top:14px;text-align:center}
 
+/* ============ custom dropdowns ============ */
+.nox-dd{position:relative}
+.nox-dd > select.nox-native{position:absolute;inset:0 auto auto 0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sf.has-dd::after{display:none}
+.nox-dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:inherit}
+.nox-dd-val{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nox-dd-arrow{flex:none;width:9px;height:9px;margin:-3px 2px 0 0;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform .32s var(--ease)}
+.nox-dd.open .nox-dd-arrow{transform:rotate(-135deg);margin-top:3px}
+.sf .nox-dd-btn{font-size:.98rem;font-weight:600;padding-right:2px}
+.f-group .nox-dd-btn{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;font-size:.96rem;transition:border-color .25s,background .25s,box-shadow .25s}
+.f-group .nox-dd-btn:hover{background:#fff}
+.f-group .nox-dd-btn:focus-visible,.f-group .nox-dd.open .nox-dd-btn{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(194,161,77,.14)}
+
+.nox-dd-list{position:fixed;z-index:350;top:0;left:0;margin:0;padding:7px;list-style:none;background:rgba(255,255,255,.98);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-2),0 0 0 1px rgba(194,161,77,.08);overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.985);transform-origin:top center;transition:opacity .22s var(--ease),transform .28s var(--ease),visibility .22s var(--ease)}
+.nox-dd-list.open{opacity:1;visibility:visible;transform:none}
+.nox-dd-list::-webkit-scrollbar{width:8px}
+.nox-dd-list::-webkit-scrollbar-track{background:transparent}
+.nox-dd-list::-webkit-scrollbar-thumb{background:rgba(194,161,77,.34);border-radius:999px}
+.nox-dd-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:1px 0;padding:10px 12px;border-radius:9px;font-size:.93rem;color:var(--tx);cursor:pointer;user-select:none;transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.nox-dd-list li:hover,.nox-dd-list li.is-active{background:var(--gold-soft);color:var(--ink)}
+.nox-dd-list li.is-selected{font-weight:600;color:var(--ink)}
+.nox-dd-list li.is-active{box-shadow:inset 2px 0 0 var(--gold)}
+.nox-dd-list li svg{flex:none;width:15px;height:15px;color:var(--gold);opacity:0;transform:scale(.6);transition:opacity .2s var(--ease),transform .25s var(--ease)}
+.nox-dd-list li.is-selected svg{opacity:1;transform:none}
+.nox-dd-opt-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ============ 15. footer ============ */
 .foot{background:var(--ink);color:rgba(255,255,255,.72);padding-top:clamp(56px,7vw,80px)}
 .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1.2fr;gap:clamp(30px,4vw,52px)}
@@ -509,15 +535,17 @@ body.lock{overflow:hidden}
 .to-top:hover{background:var(--ink);transform:translateY(-2px);box-shadow:0 22px 42px -16px rgba(11,21,35,.65)}
 .to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
 .to-top svg{width:20px;height:20px}
-.reveal{opacity:0;transform:translateY(24px) scale(.985);transition:opacity .85s var(--ease),transform .85s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
-.card-enter{animation:cardIn .52s var(--ease) both}
+.reveal{opacity:0}
+.reveal:not(.in){transform:translateY(24px) scale(.985)}
+.reveal.in{opacity:1;animation:revealIn .85s var(--ease) backwards}
+.reveal.d1{animation-delay:.08s}.reveal.d2{animation-delay:.16s}.reveal.d3{animation-delay:.24s}
+@keyframes revealIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.card-enter{animation:cardIn .52s var(--ease) backwards}
 .card-enter.d1{animation-delay:.06s}.card-enter.d2{animation-delay:.12s}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .noscript-note{background:#FFF3D6;border:1px solid var(--gold);color:#6b5518;padding:14px 18px;border-radius:10px;margin:16px auto;max-width:860px;font-size:.9rem;text-align:center}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
-  .reveal{opacity:1;transform:none}
+  .reveal,.reveal:not(.in){opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
