@@ -48,7 +48,7 @@ function chipMatch(type, status, chip) {
   if (chip === 'rent') return status === 'rent';
   return true;
 }
-function applyFilters() {
+function applyFilters(animate) {
   var shown = 0;
   cards.forEach(function (card) {
     var d = card.dataset;
@@ -57,7 +57,14 @@ function applyFilters() {
              statusMatch(d.status, state.status) &&
              chipMatch(d.type, d.status, state.chip);
     card.style.display = ok ? '' : 'none';
-    if (ok) shown++;
+    if (ok) {
+      if (animate) {
+        card.classList.remove('card-enter');
+        void card.offsetWidth;
+        card.classList.add('in', 'card-enter');
+      }
+      shown++;
+    }
   });
   $('#countNote').innerHTML = '<b>' + shown + '</b> of <b>' + cards.length + '</b> homes showing' +
     ((state.loc !== 'any' || state.type !== 'any' || state.status !== 'any' || state.chip !== 'all')
@@ -75,7 +82,7 @@ function resetFilters() {
   state = { loc: 'any', type: 'any', status: 'any', chip: 'all' };
   setSelect(fLoc, 'any'); setSelect(fType, 'any'); setSelect(fStatus, 'any');
   setChip('all');
-  applyFilters();
+  applyFilters(true);
 }
 
 /* ---------- search bar (this page: filters in place) ---------- */
@@ -83,7 +90,7 @@ $('#heroSearch').addEventListener('submit', function (e) {
   e.preventDefault();
   state.loc = fLoc.value; state.type = fType.value; state.status = fStatus.value;
   setChip(state.status === 'rent' ? 'rent' : 'all');
-  applyFilters();
+  applyFilters(true);
   var n = cards.filter(function (c) { return c.style.display !== 'none'; }).length;
   window.NOX_toast(n ? n + ' matching ' + (n === 1 ? 'home' : 'homes') + ' found \u2014 showing them below.' : 'No exact matches on the website \u2014 off-market options exist. Call us.');
 });
@@ -102,7 +109,7 @@ chipEls.forEach(function (chip, idx) {
       state.type = 'any'; setSelect(fType, 'any');
       if (state.status === 'rent') { state.status = 'any'; setSelect(fStatus, 'any'); }
     }
-    applyFilters();
+    applyFilters(true);
   });
   chip.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -129,9 +136,20 @@ if (chipParam) setChip(chipParam);
 applyFilters();
 
 /* ---------- property detail modal ---------- */
-var modal = $('#pModal'), lastFocus = null, current = null;
-function setMain(src, alt) {
-  $('#mMainImg').src = src; $('#mMainImg').alt = alt;
+var modal = $('#pModal'), lastFocus = null, current = null, imgFadeTimer;
+function setMain(src, alt, fade) {
+  var img = $('#mMainImg');
+  clearTimeout(imgFadeTimer);
+  if (!fade) {
+    img.classList.remove('is-fading');
+    img.src = src; img.alt = alt;
+    return;
+  }
+  img.classList.add('is-fading');
+  imgFadeTimer = setTimeout(function () {
+    img.src = src; img.alt = alt;
+    requestAnimationFrame(function () { img.classList.remove('is-fading'); });
+  }, 150);
 }
 function openModal(id) {
   var L = window.NOX_findListing(id);
@@ -152,6 +170,19 @@ function openModal(id) {
     return '<span>' + (ICONS[m[1]] || ICONS.area) + m[0] + '</span>';
   }).join('');
   $('#mDesc').textContent = L.desc;
+  var specsBox = $('#mSpecs');
+  if (specsBox) {
+    if (L.specs) {
+      specsBox.innerHTML =
+        '<div><span>Facing</span><b>' + L.specs.facing + '</b></div>' +
+        '<div><span>Layout</span><b>' + L.specs.layout + '</b></div>' +
+        '<div><span>Parking</span><b>' + L.specs.parking + '</b></div>' +
+        '<div><span>Handover</span><b>' + L.specs.handover + '</b></div>';
+      specsBox.style.display = '';
+    } else {
+      specsBox.style.display = 'none';
+    }
+  }
   $('#mFeats').innerHTML = L.feats.map(function (f) { return '<span>' + f + '</span>'; }).join('');
   $('#mAgentAv').textContent = L.agent.av;
   $('#mAgentName').textContent = L.agent.name;
@@ -166,7 +197,7 @@ function openModal(id) {
     b.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + L.title);
     b.innerHTML = '<img src="' + IMG + file + '" alt="" loading="lazy">';
     b.addEventListener('click', function () {
-      setMain(IMG + file, L.title + ' \u2014 photo ' + (i + 1));
+      setMain(IMG + file, L.title + ' \u2014 photo ' + (i + 1), true);
       $$('#mThumbs button').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
     });

@@ -158,6 +158,13 @@
       </div>
       <a class="btn btn-line btn-sm" id="browseAllBtn" href="properties.html">Browse All 10 Homes</a>
     </div>
+    <div class="chips home-tabs reveal" id="homeTabs" role="tablist" aria-label="Filter featured homes by status">
+      <button class="chip active" type="button" data-hstatus="featured" role="tab" aria-selected="true" aria-controls="featuredGrid">Featured</button>
+      <button class="chip" type="button" data-hstatus="ready" role="tab" aria-selected="false" aria-controls="featuredGrid">Ready to Move</button>
+      <button class="chip" type="button" data-hstatus="ongoing" role="tab" aria-selected="false" aria-controls="featuredGrid">Ongoing</button>
+      <button class="chip" type="button" data-hstatus="new" role="tab" aria-selected="false" aria-controls="featuredGrid">New Launch</button>
+      <button class="chip" type="button" data-hstatus="rent" role="tab" aria-selected="false" aria-controls="featuredGrid">For Rent</button>
+    </div>
     <div class="pgrid" id="featuredGrid"></div>
     <noscript>
       <p class="noscript-note">JavaScript is disabled, so property cards can&rsquo;t render here — please enable it, or browse all listings on the <a href="properties.html">Properties page</a>.</p>
@@ -275,6 +282,38 @@
         <span class="area-body"><span class="area-desc">Sector life, wide roads and direct airport access in twenty minutes.</span>
         <span class="area-row"><span class="area-from">1,000–1,800<small>typical (sft)</small></span><span class="area-cnt"><b>160+</b> listings</span></span></span>
       </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======== landowners & sellers ======== -->
+<section class="section land-desk" id="landowners">
+  <div class="container">
+    <div class="land-grid">
+      <div class="reveal">
+        <span class="eyebrow">Landowners &amp; Sellers</span>
+        <h2 class="h2">Own Land or a Flat in Dhaka?</h2>
+        <p class="kicker">Whether you are weighing a developer&rsquo;s joint-venture offer on a family plot or preparing to sell an apartment in Gulshan, Banani, or Dhanmondi, our desk gives you independent comparables and legal review before you commit.</p>
+        <ul class="land-pts">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>RAJUK &amp; title check</b> — mutation, FAR potential, and setback compliance audited early</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>48-hour written valuation</b> — priced against actual registered sales, not asking guesses</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Private off-market matching</b> — vetted cash and bank-approved buyers only</span></li>
+        </ul>
+      </div>
+      <div class="land-cards reveal d1">
+        <a class="land-card" href="contact.html?interest=selling">
+          <span class="lc-tag">Residential &amp; Plots</span>
+          <h3>Sell With a Verified Buyer List</h3>
+          <p>Professional photography, pre-screened viewings, and end-to-end mutation &amp; Sub-Registry support.</p>
+          <span class="card-cta">Request a Free Valuation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="land-card dark" href="contact.html?interest=investment&amp;topic=landowner">
+          <span class="lc-tag">Joint Venture Advisory</span>
+          <h3>Submit a Landowner Proposal</h3>
+          <p>Independent comparison of sharing ratios, signing money, and developer handover records before signing.</p>
+          <span class="card-cta">Consult Our Land Desk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

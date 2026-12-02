@@ -10,17 +10,43 @@
 var $ = function (s, c) { return (c || document).querySelector(s); };
 var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-/* ---------- featured properties ---------- */
+/* ---------- featured properties & status tabs ---------- */
 var grid = $('#featuredGrid');
-if (grid) {
-  var featured = LISTINGS.filter(function (L) {
-    return (L.badges || []).indexOf('Featured') !== -1;
-  }).slice(0, 3);
-  if (!featured.length) featured = LISTINGS.slice(0, 3);
-  grid.innerHTML = featured.map(function (L, i) {
-    return window.NOX_cardHTML(L, 'link').replace('class="card', 'class="card d' + (i % 3));
+function renderHomeGrid(filterKey, animate) {
+  if (!grid || !window.LISTINGS) return;
+  var items;
+  if (filterKey === 'featured') {
+    items = LISTINGS.filter(function (L) { return (L.badges || []).indexOf('Featured') !== -1; }).slice(0, 3);
+    if (!items.length) items = LISTINGS.slice(0, 3);
+  } else {
+    items = LISTINGS.filter(function (L) { return L.status === filterKey; }).slice(0, 3);
+  }
+  grid.innerHTML = items.map(function (L, i) {
+    var html = window.NOX_cardHTML(L, 'link').replace('class="card', 'class="card d' + (i % 3));
+    return animate ? html.replace('reveal', 'in card-enter') : html;
   }).join('');
-  window.NOX_observeReveals(grid);
+  if (!animate) window.NOX_observeReveals(grid);
+}
+if (grid) {
+  renderHomeGrid('featured', false);
+  var tabEls = $$('#homeTabs button');
+  tabEls.forEach(function (btn, i) {
+    btn.addEventListener('click', function () {
+      tabEls.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on);
+      });
+      renderHomeGrid(btn.getAttribute('data-hstatus'), true);
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var next = tabEls[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabEls.length) % tabEls.length];
+      next.focus();
+      next.click();
+    });
+  });
 }
 var browseAll = $('#browseAllBtn');
 if (browseAll && window.LISTINGS) {

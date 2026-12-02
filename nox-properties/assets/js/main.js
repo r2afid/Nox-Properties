@@ -150,6 +150,15 @@ var form = $('#contactForm');
 if (form) {
   var params = new URLSearchParams(location.search);
   var propId = params.get('property');
+  var interestParam = params.get('interest');
+  if (interestParam) {
+    var sel = $('#inInterest');
+    sel.value = interestParam;
+    if (sel.value !== interestParam) sel.value = 'buying';
+  }
+  if (params.get('topic') === 'landowner' && !$('#inMsg').value) {
+    $('#inMsg').value = 'I\u2019d like to discuss a landowner valuation or joint-venture development advisory for my plot in Dhaka.';
+  }
   if (propId) {
     var L = window.NOX_findListing(propId);
     if (L) {
